@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Network Security Monitor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">N</div>
+            <div>
+                <h2>NetGuard</h2>
+                <p>Security Monitor</p>
+            </div>
+        </div>
+
+        <div class="menu-label">MAIN MENU</div>
+
+        <nav>
+            <a href="/" class="nav-item active">
+                <span>◫</span> Dashboard
+            </a>
+
+            <a href="#devices" class="nav-item">
+                <span>▦</span> Devices
+            </a>
+
+            <a href="/packets" class="nav-item">
+                <span>⌁</span> Packet Monitor
+            </a>
+
+            <a href="/alerts" class="nav-item">
+                <span>♧</span> Security Alerts
+            </a>
+
+            <a href="#alerts" class="nav-item">
+                <span>⚑</span> Security Events
+            </a>
+
+            <a href="/reports" class="nav-item">
+                <span>▤</span> Reports
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+            <p>Network Security Monitor</p>
+            <small>Version 1.0.0</small>
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Top Header -->
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard Overview</h1>
+                <p>Monitor and analyze your network security.</p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="live-indicator">
+                    <span class="status-dot"></span>
+                    System Online
+                </span>
+                <div class="profile">NS</div>
+            </div>
+
+        </header>
+
+
+        <!-- Dashboard Statistics -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-heading">
+                    <span>Total Devices</span>
+                    <span class="stat-icon blue">▦</span>
+                </div>
+
+                <h2 id="total-devices">0</h2>
+                <p>Recorded devices</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-heading">
+                    <span>Security Events</span>
+                    <span class="stat-icon purple">⚑</span>
+                </div>
+
+                <h2 id="total-events">0</h2>
+                <p>Total recorded events</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-heading">
+                    <span>Open Alerts</span>
+                    <span class="stat-icon red">!</span>
+                </div>
+
+                <h2 id="open-alerts">0</h2>
+                <p>Alerts requiring attention</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-heading">
+                    <span>Reviewed Alerts</span>
+                    <span class="stat-icon purple">◉</span>
+                </div>
+
+                <h2 id="reviewed-alerts">0</h2>
+                <p>Alerts reviewed</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-heading">
+                    <span>Resolved Alerts</span>
+                    <span class="stat-icon green">✓</span>
+                </div>
+
+                <h2 id="resolved-alerts">0</h2>
+                <p>Resolved security alerts</p>
+            </div>
+
+        </section>
+
+
+        <!-- Main Dashboard Grid -->
+        <section class="content-grid">
+
+            <!-- Network Activity -->
+            <div class="panel traffic-panel" id="traffic">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>Network Activity</h3>
+                        <p>Live network statistics</p>
+                    </div>
+
+                    <span class="live-indicator">
+                        <span class="status-dot"></span>
+                        Monitoring
+                    </span>
+                </div>
+
+                <div class="network-stats-grid">
+
+                    <div class="network-stat">
+                        <span>Data Received</span>
+                        <h3 id="bytes-received">Loading...</h3>
+                        <small id="download-rate">Download: --</small>
+                    </div>
+
+                    <div class="network-stat">
+                        <span>Data Sent</span>
+                        <h3 id="bytes-sent">Loading...</h3>
+                        <small id="upload-rate">Upload: --</small>
+                    </div>
+
+                    <div class="network-stat">
+                        <span>Packets Received</span>
+                        <h3 id="packets-received">0</h3>
+                    </div>
+
+                    <div class="network-stat">
+                        <span>Packets Sent</span>
+                        <h3 id="packets-sent">0</h3>
+                    </div>
+
+                </div>
+
+                <p class="network-updated" id="network-updated">
+                    Waiting for network data...
+                </p>
+
+            </div>
+
+
+            <!-- Recent Security Events -->
+            <div class="panel alerts-panel" id="alerts">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>Recent Security Events</h3>
+                        <p>Latest recorded activity</p>
+                    </div>
+                </div>
+
+                <div id="recent-events" class="event-list">
+
+                    <div class="empty-state">
+                        No security events recorded.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Alert Severity Distribution -->
+        <section class="panel table-panel" id="severity-distribution">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Alert Severity Distribution</h3>
+                    <p>Breakdown of detected alerts by severity</p>
+                </div>
+
+                <span id="severity-total">
+                    Total Alerts: 0
+                </span>
+            </div>
+
+            <div id="severity-chart" style="padding: 15px 0;">
+
+                <p class="empty-state">
+                    Loading severity statistics...
+                </p>
+
+            </div>
+
+            <p class="network-updated" id="severity-updated">
+                Waiting for alert data...
+            </p>
+
+        </section>
+
+
+        <!-- Network Interfaces -->
+        <section class="panel table-panel" id="interfaces">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Network Interfaces</h3>
+                    <p>Detected network adapters on this computer</p>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>INTERFACE</th>
+                            <th>IP ADDRESS</th>
+                            <th>MAC ADDRESS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="interface-table">
+                        <tr>
+                            <td colspan="3" class="empty-table">
+                                Loading network interfaces...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- Monitored Devices -->
+        <section class="panel table-panel" id="devices">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Monitored Devices</h3>
+                    <p>Devices recorded in the database</p>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>IP ADDRESS</th>
+                            <th>MAC ADDRESS</th>
+                            <th>HOSTNAME</th>
+                            <th>STATUS</th>
+                            <th>LAST SEEN</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="device-table">
+                        <tr>
+                            <td colspan="5" class="empty-table">
+                                No devices recorded yet.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer>
+            Network Security Monitoring and Analysis System
+            <span>Developed using Python and Flask</span>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>

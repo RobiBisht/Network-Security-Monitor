@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetGuard - Security Reports</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+        }
+
+        .panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 28px;
+        }
+
+        h1 {
+            color: #38bdf8;
+            margin-top: 0;
+        }
+
+        p {
+            color: #cbd5e1;
+            line-height: 1.7;
+        }
+
+        .button {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 13px 20px;
+            background: #0284c7;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .button:hover {
+            background: #0369a1;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #7dd3fc;
+            text-decoration: none;
+        }
+
+        .note {
+            margin-top: 22px;
+            padding: 14px;
+            background: #0f172a;
+            border-left: 3px solid #38bdf8;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a class="back" href="/">← Back to Dashboard</a>
+
+        <div class="panel">
+            <h1>Security Reports</h1>
+
+            <p>
+                Generate a PDF report containing the security alerts
+                currently stored in the NetGuard database.
+            </p>
+
+            <p>The report includes:</p>
+
+            <ul>
+                <li>Executive summary and alert statistics</li>
+                <li>Severity distribution</li>
+                <li>Security findings and detection rules</li>
+                <li>Destination IP addresses and ports</li>
+                <li>Recommended actions</li>
+                <li>Report generation date and page numbers</li>
+            </ul>
+
+            <a class="button" href="/api/reports/security">
+                Download PDF Report
+            </a>
+
+            <div class="note">
+                The PDF is generated using the latest saved alert records.
+            </div>
+        </div>
+    </div>
+</body>
+</html>
