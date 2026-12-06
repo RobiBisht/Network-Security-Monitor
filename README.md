@@ -12,9 +12,9 @@ The system provides a web-based interface for monitoring network activity, exami
 
 - **Network Interface Monitoring:** Displays available network interfaces, IPv4 addresses, and MAC addresses.
 - **Network Statistics:** Displays system-wide bytes and packets sent and received.
-- **Packet Capture:** Captures IP packets using Scapy.
+- **Packet Capture:** Captures IPv4 packets using Scapy.
 - **Packet History:** Stores packet metadata in an SQLite database.
-- **Traffic Analysis:** Detects configured traffic patterns, including FTP/Telnet port usage and repeated destination traffic.
+- **Traffic Analysis:** Identifies configured traffic patterns, including FTP/Telnet port usage and repeated destination traffic.
 - **Security Alerts:** Generates alerts based on predefined detection rules.
 - **Alert Management:** Supports searching, filtering, viewing details, and updating alert statuses.
 - **Dashboard:** Displays network statistics, interfaces, device information, and alert statistics.
@@ -43,7 +43,8 @@ Network-Security-Monitor/
 │
 ├── app/
 │   ├── database/
-│   │   └── db.py
+│   │   ├── db.py
+│   │   └── network_monitor.db
 │   │
 │   ├── modules/
 │   │   ├── alert_manager.py
@@ -69,21 +70,28 @@ Network-Security-Monitor/
 │   └── routes.py
 │
 ├── docs/
-├── reports/
+│   └── NetGuard_Final_Project_Report.docx
+│
 ├── screenshots/
+│   └── Project screenshots
+│
+├── tests/
+│   ├── manual/
+│   │   ├── test_monitor.py
+│   │   └── test_packet_monitor.py
+│   │
+│   └── unit/
+│       ├── test_alert_manager.py
+│       └── test_traffic_analyzer.py
 │
 ├── config.py
 ├── requirements.txt
 ├── run.py
 ├── README.md
-│
-├── test_alert_manager.py
-├── test_monitor.py
-├── test_packet_monitor.py
-└── test_traffic_analyzer.py
+└── .gitignore
 ```
 
-The virtual environment, `.env` file, and local SQLite database are excluded from version control.
+The virtual environment (`venv/`), `.env` file, Python cache files, and other locally generated files are excluded from version control where configured in `.gitignore`.
 
 ## 5. Installation and Setup
 
@@ -118,7 +126,7 @@ venv\Scripts\activate
 ### Step 4: Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### Step 5: Configure environment variables
@@ -174,7 +182,7 @@ Checks for packets using:
 
 A Medium-severity finding is generated when matching packets are observed.
 
-This is port-based detection and does not independently verify whether a connection is encrypted.
+This is port-based detection. It does not independently verify whether a connection is encrypted or whether the activity is malicious.
 
 ### 7.2 Repeated Destination Detection
 
@@ -182,55 +190,65 @@ Groups captured packets by destination IP address and destination port.
 
 A Low-severity finding is generated when at least 8 matching packets are identified.
 
-Repeated traffic can be normal and does not independently prove malicious activity.
+Repeated traffic can be normal network activity and does not independently prove malicious behavior.
 
-## 8. Main API Endpoints
+## 8. Main Application Pages and API Endpoints
+
+### Web Pages
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/health` | Application health information |
-| GET | `/api/dashboard` | Dashboard statistics |
-| GET | `/api/devices` | Retrieve device records |
-| GET | `/api/events` | Retrieve security events |
-| GET | `/api/network/interfaces` | Retrieve network interfaces |
-| GET | `/api/network/statistics` | Retrieve network statistics |
+| GET | `/` | Network monitoring dashboard |
+| GET | `/packets` | Packet monitoring interface |
+| GET | `/alerts` | Security alert management |
+| GET | `/reports` | Security reports interface |
+
+### API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
 | GET | `/api/packets` | Capture and store packet metadata |
 | GET | `/api/packets/history` | Retrieve stored packet history |
 | GET | `/api/packets/analyze` | Analyze stored packet records |
 | GET | `/api/alerts` | Retrieve security alerts |
-| GET | `/api/alerts/statistics` | Retrieve alert statistics |
 | POST | `/api/alerts/<alert_id>/status` | Update alert status |
+| GET | `/api/alerts/statistics` | Retrieve alert statistics |
 | GET | `/api/reports/security` | Generate and download PDF report |
 
 ## 9. Testing
 
-The project includes manual functional test scripts and automated unit tests.
+The project includes automated unit tests and manual functional test scripts.
 
-### Automated unit tests
+### Automated Unit Tests
 
-Run the traffic analyzer and alert manager tests:
+Run the unit tests from the project root:
 
-```bash
-python -m unittest test_traffic_analyzer test_alert_manager -v
+```cmd
+python -m unittest discover -s tests\unit -v
 ```
 
-### Manual functional tests
+The unit tests cover:
+
+- Traffic analysis functionality.
+- Security alert management functionality.
+
+### Manual Functional Tests
 
 Network monitoring:
 
-```bash
-python test_monitor.py
+```cmd
+python tests\manual\test_monitor.py
 ```
 
 Packet capture:
 
-```bash
-python test_packet_monitor.py
+```cmd
+python tests\manual\test_packet_monitor.py
 ```
 
 Packet capture may require elevated permissions depending on the operating system and network interface.
 
-### Verified test results
+### Verified Test Results
 
 The following results were obtained during project testing:
 
@@ -240,15 +258,19 @@ The following results were obtained during project testing:
 - Failed tests: 0.
 - Network monitoring functions executed successfully.
 - Packet capture successfully captured 10 IP packets in a manual test.
+- Main application pages returned HTTP 200 responses.
+- PDF security report generation was tested successfully.
 
 ## 10. Security Considerations and Limitations
 
 - Packet capture should only be performed on networks and devices for which the operator has authorization.
 - The packet monitoring module stores selected packet metadata rather than packet payload contents.
-- The current packet analyzer processes IPv4 packets.
+- The current packet monitoring module processes IPv4 packets.
+- Network statistics are system-wide and are not separated by individual application.
 - Detection rules are predefined and do not constitute a complete intrusion detection system.
 - FTP and Telnet detection is based on commonly associated port numbers.
 - Repeated destination traffic may represent legitimate network activity.
+- PDF reports are generated using saved security alerts rather than performing a fresh packet capture.
 - The application is configured for local development and is not intended to be an internet-facing production server.
 - The project is an educational network security monitoring system and is not a replacement for enterprise-grade security solutions.
 
@@ -262,7 +284,15 @@ The following results were obtained during project testing:
 - Additional report formats and analytics.
 - IPv6 packet monitoring.
 
-## 12. Project Purpose
+## 12. Project Documentation
+
+The project documentation and supporting evidence are available in the repository:
+
+- `docs/NetGuard_Final_Project_Report.docx` – Final academic project report.
+- `screenshots/` – Application interface and testing screenshots.
+- `tests/` – Automated unit tests and manual functional test scripts.
+
+## 13. Project Purpose
 
 This project demonstrates the practical implementation of network monitoring, packet capture, traffic analysis, security alert management, database integration, and PDF report generation using Python and Flask.
 
