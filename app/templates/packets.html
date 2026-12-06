@@ -6,116 +6,298 @@
     <title>NetGuard | Packet Monitor</title>
 
     <style>
+        :root {
+            color-scheme: dark;
+            --bg: #080d12;
+            --surface: #0e171e;
+            --surface-raised: #121f27;
+            --surface-soft: #16252d;
+            --border: rgba(148, 163, 184, 0.13);
+            --text: #edf7f3;
+            --muted: #91a39f;
+            --accent: #54e0a2;
+            --accent-strong: #2acb88;
+            --accent-soft: rgba(84, 224, 162, 0.11);
+            --blue: #75bfff;
+            --purple: #b69aff;
+            --amber: #f4c66a;
+            --red: #ff777f;
+            --radius: 18px;
+            --shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
+        }
+
         * { box-sizing: border-box; }
 
         body {
             margin: 0;
-            padding: 30px;
-            background: #0b1120;
-            color: #e5e7eb;
-            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            padding: 38px clamp(18px, 4vw, 64px);
+            background:
+                radial-gradient(ellipse at 12% 0%, rgba(39, 112, 87, 0.12), transparent 34%),
+                radial-gradient(ellipse at 95% 8%, rgba(45, 106, 112, 0.09), transparent 30%),
+                var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
         }
 
-        .container { max-width: 1400px; margin: auto; }
+        button, select { font: inherit; }
+
+        .container {
+            width: 100%;
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 25px;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: color 160ms ease;
+        }
+
+        .back-link:hover { color: var(--accent); }
 
         .top-bar {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            gap: 15px;
+            align-items: flex-end;
+            gap: 22px;
             flex-wrap: wrap;
             margin-bottom: 30px;
         }
 
-        h1 { margin: 0 0 8px; color: #38bdf8; }
-        .subtitle { color: #94a3b8; margin: 0; }
-
-        button, select {
-            padding: 11px 16px;
-            border: 1px solid #334155;
-            border-radius: 6px;
-            background: #1e293b;
-            color: #e5e7eb;
-            font-size: 13px;
-        }
-
-        button {
-            background: #0284c7;
-            border: none;
-            cursor: pointer;
-        }
-
-        button:hover { background: #0369a1; }
-        button:disabled { opacity: 0.6; cursor: not-allowed; }
-
-        .export-button { background: #0f766e; }
-        .export-button:hover { background: #115e59; }
-
-        .history-button { background: #475569; }
-        .history-button:hover { background: #334155; }
-
-        .analyze-button { background: #7c3aed; }
-        .analyze-button:hover { background: #6d28d9; }
-
-        .back-link {
-            display: inline-block;
-            margin-bottom: 25px;
-            color: #38bdf8;
-            text-decoration: none;
-        }
-
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 18px;
-            margin-bottom: 25px;
-        }
-
-        .summary-card, .panel {
-            padding: 22px;
-            background: #151f32;
-            border: 1px solid #263449;
-            border-radius: 10px;
-            margin-bottom: 22px;
-        }
-
-        .summary-card p {
-            margin: 0 0 12px;
-            color: #94a3b8;
-            font-size: 13px;
-        }
-
-        .summary-card h2 {
-            margin: 0;
-            color: #38bdf8;
-            font-size: 27px;
-        }
-
-        .toolbar {
+        .eyebrow {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
+            gap: 8px;
+            margin: 0 0 11px;
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
         }
 
-        .filter-group, .action-group {
+        .eyebrow::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px rgba(84, 224, 162, 0.7);
+        }
+
+        h1 {
+            margin: 0 0 9px;
+            font-size: clamp(28px, 3vw, 38px);
+            line-height: 1.1;
+            letter-spacing: -1.3px;
+            font-weight: 750;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .action-group {
             display: flex;
             align-items: center;
             gap: 10px;
             flex-wrap: wrap;
         }
 
-        .panel h2 { margin: 0; font-size: 18px; }
-
-        .status {
-            margin: 15px 0;
-            color: #94a3b8;
-            font-size: 13px;
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: var(--surface-soft);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, opacity 160ms ease;
         }
 
-        .table-wrapper { overflow-x: auto; }
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: rgba(84, 224, 162, 0.42);
+            background: #1a302e;
+        }
+
+        button:focus-visible, select:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #capture-button {
+            color: #06140e;
+            border-color: transparent;
+            background: linear-gradient(135deg, #69eab0, #38cf91);
+            box-shadow: 0 7px 22px rgba(42, 203, 136, 0.13);
+        }
+
+        #capture-button:hover:not(:disabled) {
+            background: linear-gradient(135deg, #83f2bf, #4cdda0);
+        }
+
+        .history-button { background: #17252b; }
+        .export-button { color: var(--accent); border-color: rgba(84, 224, 162, 0.22); background: var(--accent-soft); }
+        .analyze-button { color: #d4c7ff; border-color: rgba(182, 154, 255, 0.22); background: rgba(182, 154, 255, 0.10); }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card, .panel {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: linear-gradient(145deg, rgba(19, 33, 41, 0.97), rgba(12, 22, 29, 0.97));
+            box-shadow: var(--shadow);
+        }
+
+        .summary-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 136px;
+            padding: 21px 22px;
+            animation: rise-in 420ms ease both;
+        }
+
+        .summary-card::after {
+            content: "";
+            position: absolute;
+            width: 105px;
+            height: 105px;
+            top: -54px;
+            right: -38px;
+            border-radius: 50%;
+            background: var(--card-glow, rgba(84, 224, 162, 0.08));
+            filter: blur(2px);
+        }
+
+        .summary-card p {
+            position: relative;
+            z-index: 1;
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .summary-card h2 {
+            position: relative;
+            z-index: 1;
+            margin: 0;
+            color: var(--card-color, var(--accent));
+            font-size: 30px;
+            line-height: 1;
+            font-weight: 750;
+            letter-spacing: -0.7px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .summary-card:nth-child(2) { --card-color: var(--blue); --card-glow: rgba(117, 191, 255, 0.10); }
+        .summary-card:nth-child(3) { --card-color: var(--purple); --card-glow: rgba(182, 154, 255, 0.10); }
+        .summary-card:nth-child(4) { --card-color: var(--amber); --card-glow: rgba(244, 198, 106, 0.09); }
+
+        .panel {
+            padding: 23px;
+            margin-bottom: 20px;
+            animation: rise-in 480ms ease both;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .panel h2 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.25px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        select {
+            min-height: 40px;
+            padding: 9px 34px 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #14232a;
+            color: var(--text);
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 42px;
+            margin: 0 0 14px;
+            padding: 11px 13px;
+            border: 1px solid rgba(84, 224, 162, 0.12);
+            border-radius: 10px;
+            background: rgba(84, 224, 162, 0.045);
+            color: #a9c2b9;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .status::before {
+            content: "";
+            flex: 0 0 6px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 9px rgba(84, 224, 162, 0.5);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(5, 12, 17, 0.24);
+        }
 
         table {
             width: 100%;
@@ -124,71 +306,120 @@
         }
 
         th, td {
-            padding: 14px 12px;
-            border-bottom: 1px solid #263449;
+            padding: 15px 14px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.09);
             text-align: left;
-            font-size: 13px;
+            font-size: 12px;
             white-space: nowrap;
         }
 
         th {
-            color: #94a3b8;
-            font-size: 11px;
-            letter-spacing: 0.6px;
+            position: sticky;
+            top: 0;
+            background: #14232a;
+            color: #9db1ab;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.9px;
         }
 
+        td { color: #d0ded9; }
+        tbody tr { transition: background 150ms ease; }
+        tbody tr:hover { background: rgba(84, 224, 162, 0.045); }
+        tbody tr:last-child td { border-bottom: 0; }
+
         .protocol {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
             padding: 5px 9px;
-            border-radius: 5px;
-            background: #164e63;
-            color: #67e8f9;
-            font-size: 11px;
-            font-weight: bold;
+            border: 1px solid rgba(84, 224, 162, 0.18);
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: #80edba;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
         }
 
         .finding {
-            padding: 17px;
-            border: 1px solid #334155;
-            border-left: 4px solid #64748b;
-            border-radius: 7px;
-            margin-top: 14px;
-            background: #101a2b;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-left: 3px solid #82958e;
+            border-radius: 13px;
+            margin-top: 13px;
+            background: rgba(16, 29, 35, 0.86);
         }
 
-        .finding.medium { border-left-color: #f59e0b; }
-        .finding.low { border-left-color: #38bdf8; }
+        .finding.medium { border-left-color: var(--amber); }
+        .finding.low { border-left-color: var(--blue); }
 
         .finding h3 {
-            margin: 0 0 10px;
+            margin: 2px 0 10px;
             font-size: 15px;
+            font-weight: 700;
         }
 
         .finding p {
             margin: 7px 0;
-            color: #cbd5e1;
-            font-size: 13px;
-            line-height: 1.5;
+            color: #b5c5bf;
+            font-size: 12px;
+            line-height: 1.6;
         }
 
         .severity {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 5px;
-            background: #334155;
-            color: #e2e8f0;
-            font-size: 11px;
-            margin-bottom: 8px;
+            display: inline-flex;
+            padding: 5px 9px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            color: #d8e5df;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
         }
 
+        .finding.medium .severity { color: var(--amber); border-color: rgba(244, 198, 106, 0.2); }
+        .finding.low .severity { color: var(--blue); border-color: rgba(117, 191, 255, 0.2); }
+
         .empty {
-            padding: 25px;
+            padding: 28px 18px;
             text-align: center;
-            color: #94a3b8;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        @keyframes rise-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 28px 22px; }
+            .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
         @media (max-width: 600px) {
-            body { padding: 16px; }
+            body { padding: 20px 14px; }
+            .top-bar { align-items: flex-start; }
+            .action-group { width: 100%; }
+            .action-group button { flex: 1 1 calc(50% - 8px); }
+            .summary-grid { gap: 11px; }
+            .summary-card { min-height: 118px; padding: 17px; }
+            .summary-card h2 { font-size: 26px; }
+            .panel { padding: 16px; }
+            .toolbar { align-items: flex-start; }
+            .filter-group { width: 100%; justify-content: space-between; }
+            .filter-group select { flex: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
@@ -200,8 +431,9 @@
 
     <div class="top-bar">
         <div>
+            <p class="eyebrow">Network visibility</p>
             <h1>Packet Monitor</h1>
-            <p class="subtitle">Network packet monitoring using Scapy</p>
+            <p class="subtitle">Capture, inspect, and analyze network packet metadata.</p>
         </div>
 
         <div class="action-group">
@@ -238,7 +470,7 @@
             <h2 id="table-heading">Captured Packet Details</h2>
 
             <div class="filter-group">
-                <label for="protocol-filter">Protocol:</label>
+                <label for="protocol-filter">Protocol</label>
                 <select id="protocol-filter">
                     <option value="ALL">All Protocols</option>
                     <option value="TCP">TCP</option>
@@ -279,7 +511,7 @@
     <div class="panel">
         <div class="toolbar">
             <div>
-                <h2>Traffic Analysis & Alerts</h2>
+                <h2>Traffic Analysis &amp; Alerts</h2>
                 <p class="subtitle">Rule-based analysis of saved packet metadata</p>
             </div>
 
